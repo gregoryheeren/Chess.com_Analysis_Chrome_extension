@@ -64,13 +64,13 @@ function getGameId(url) {
 }
 
 chrome.action.onClicked.addListener(async function(tab) {
-    const onDone = function(pgn) {
+    const onDone = function(pgn, orientation = null) {
         if (!pgn) {
             console.error('[ChessChrome] No PGN received');
             return;
         }
         
-        console.log('[ChessChrome] PGN received, checking if game is finished...');
+        debuglog('PGN received, checking if game is finished...');
         
         if (tab.url.indexOf("live#a=") > -1 ||
             tab.url.indexOf("/events/") > -1 || 
@@ -84,25 +84,25 @@ chrome.action.onClicked.addListener(async function(tab) {
             const allowedLangs = ['en', 'fr', 'es', 'de', 'ru', 'it', 'pt', 'pl', 'nl', 'tr'];
             const safeLang = allowedLangs.includes(lang) ? lang : 'en';
             
-            console.log('[ChessChrome] Opening Lichess paste page...');
+            debuglog('Opening Lichess paste page...');
             
             chrome.tabs.create({
                 url: `https://${safeLang}.lichess.org/paste`
             }, function(newTab) {
                 tabId = newTab.id;
-                console.log('[ChessChrome] Created Lichess tab with ID:', tabId);
+                debuglog('Created Lichess tab with ID:', tabId);
             });
             
             const tabUpdateListener = function(id, info) {
                 if (id === tabId && info.status === "complete") {
                     chrome.tabs.onUpdated.removeListener(tabUpdateListener);
-                    console.log('[ChessChrome] Lichess tab loaded, sending PGN...');
+                    debuglog('Lichess tab loaded, sending PGN...');
                     setTimeout(() => {
-                        chrome.tabs.sendMessage(tabId, pgnToSend, function(response) {
+                        chrome.tabs.sendMessage(tabId, {pgn: pgnToSend, orientation}, function(response) {
                             if (chrome.runtime.lastError) {
                                 console.error('[ChessChrome] Error sending message:', chrome.runtime.lastError);
                             } else {
-                                console.log('[ChessChrome] PGN sent successfully');
+                                debuglog('PGN sent successfully');
                             }
                         });
                     }, 500); // Increased delay to ensure page is fully loaded
@@ -131,7 +131,14 @@ chrome.action.onClicked.addListener(async function(tab) {
         } else {
             // chess.com
             const results = await getPgn(tab.id, "chessCom");
-            onDone(results);
+            let orientation = null;
+            try {
+                orientation = await chrome.tabs.sendMessage(tab.id, {action: "getOrientation", pgn: results});
+            } catch (e) {
+                console.error("Could not determine board orientation:", e);
+            }
+            debuglog('Orientation detected on chess.com:', orientation);
+            onDone(results, orientation);
         }
     } catch (error) {
         console.error("Failed to get PGN:", error);
@@ -153,3 +160,10 @@ async function notFinished(tabId, site, ...args)
     return await chrome.tabs.sendMessage(tabId, {action: "notFinished", site, actionArgs: args});
 }
 
+function debuglog(...args)
+{
+    const logDebugMessages = false;
+    if (logDebugMessages) {
+        console.log('[ChessChrome]', ...args);
+    }
+}

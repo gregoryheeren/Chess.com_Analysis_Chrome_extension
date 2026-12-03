@@ -1,6 +1,6 @@
 {
   "name": "Chess.com Analysis at Lichess",
-  "version": "4.1.2",
+  "version": "4.2.0",
   "manifest_version": 3,
   "description": "Opens PGN of a game from chess.com or chessgames.com in lichess.org analysis",
   "homepage_url": "http://www.zerosharp.com",
@@ -26,6 +26,16 @@
       "matches": [ 
         "https://*.lichess.org/paste"
       ]
+    },
+    {
+      "js": [
+          "src/bg/lichess-orientation.js"
+          ],
+      "matches": [
+        "https://lichess.org/*",
+        "https://*.lichess.org/*"
+      ],
+      "run_at": "document_start"
     },
     {
       "css":[

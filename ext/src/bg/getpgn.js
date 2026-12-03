@@ -12,6 +12,11 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         return true;
     }
     
+    if (request.action === "getOrientation") {
+        sendResponse(getOrientation_chessCom(request.pgn));
+        return true;
+    }
+
     if (request.action !== "getPgn") {
         return false;
     }
@@ -59,6 +64,41 @@ async function getCurrentPgn_chessCom() {
         console.error('Error in getCurrentPgn_chessCom:', error);
         throw error;
     }
+}
+
+// Works out which colour should be at the bottom of the Lichess board, so the
+// analysis is shown from the side the user played (or was viewing) on chess.com.
+// Returns "white", "black", or null if it cannot be determined.
+function getOrientation_chessCom(pgn) {
+    // 1. The board itself: chess.com puts the player's own colour at the bottom
+    //    and marks a black-at-bottom board with a "flipped" class.
+    const board = document.querySelector('wc-chess-board') ||
+        document.querySelector('chess-board') ||
+        document.querySelector('#board-layout-chessboard .board') ||
+        document.querySelector('.board');
+    if (board) {
+        const orientation = board.classList.contains('flipped') ? 'black' : 'white';
+        debuglog("orientation from board: " + orientation);
+        return orientation;
+    }
+
+    // 2. Fallback: match the bottom player's name against the PGN headers.
+    const bottomName = document.querySelector(
+        '#board-layout-player-bottom [data-test-element="user-tag-nickname"], ' +
+        '#board-layout-player-bottom .user-username-component, ' +
+        '.player-bottom .user-username-component');
+    const header = (tag) => {
+        const match = pgn && pgn.match(new RegExp('\\[' + tag + ' "([^"]*)"\\]'));
+        return match ? match[1].toLowerCase() : null;
+    };
+    if (bottomName) {
+        const name = bottomName.textContent.trim().toLowerCase();
+        if (name && name === header('Black')) return 'black';
+        if (name && name === header('White')) return 'white';
+    }
+
+    debuglog("could not determine orientation");
+    return null;
 }
 
 // chessGames.com

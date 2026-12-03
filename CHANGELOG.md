@@ -1,5 +1,8 @@
 # Changelog
 
+## Version 4.2.0 - 2026-12-03
+* The Lichess analysis board now opens from the side you played on chess.com (black at the bottom if you played black). The colour is taken from the chess.com board orientation, falling back to matching the bottom player's name against the PGN.
+
 ## Version 4.1.2 - 2026-07-21
 * Fixed PGN being sent to Lichess with move timestamps when the chess.com "Include PGN Timestamps" option was enabled.
 * Added a locale-independent share button selector based on the icon glyph, replacing the data-cy attribute chess.com removed.
