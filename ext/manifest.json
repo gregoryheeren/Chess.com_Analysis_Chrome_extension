@@ -32,8 +32,8 @@
           "src/bg/lichess-orientation.js"
           ],
       "matches": [
-        "https://lichess.org/*",
-        "https://*.lichess.org/*"
+        "https://lichess.org/game/*",
+        "https://*.lichess.org/game/*"
       ],
       "run_at": "document_start"
     },

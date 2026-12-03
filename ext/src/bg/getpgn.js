@@ -84,6 +84,7 @@ function getOrientation_chessCom(pgn) {
 
     // 2. Fallback: match the bottom player's name against the PGN headers.
     const bottomName = document.querySelector(
+        '#board-layout-player-bottom [data-test-element="user-tagline-username"], ' + // Current UI
         '#board-layout-player-bottom [data-test-element="user-tag-nickname"], ' +
         '#board-layout-player-bottom .user-username-component, ' +
         '.player-bottom .user-username-component');
