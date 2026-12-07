@@ -152,7 +152,26 @@ chrome.action.onClicked.addListener(async function(tab) {
 });
 
 async function getPgn(tabId, site, ...args) {
+    await ensureContentScript(tabId);
     return await chrome.tabs.sendMessage(tabId, {action: "getPgn", site, actionArgs: args});
+}
+
+// chess.com is a single-page app: when the tab was first loaded on a URL that is
+// not in the manifest's content_scripts matches (e.g. /home or /play/online/new)
+// and then navigated to a game without a reload, the content script was never
+// injected. Inject it on demand in that case (activeTab grants access on click).
+async function ensureContentScript(tabId) {
+    try {
+        await chrome.tabs.sendMessage(tabId, {action: "ping"});
+        return;
+    } catch (e) {
+        debuglog('Content script not present, injecting:', e.message);
+    }
+    await chrome.scripting.insertCSS({target: {tabId}, files: ["css/getpgn.css"]});
+    await chrome.scripting.executeScript({
+        target: {tabId},
+        files: ["js/jquery-3.5.1.min.js", "src/bg/getpgn.js"]
+    });
 }
 
 async function notFinished(tabId, site, ...args)

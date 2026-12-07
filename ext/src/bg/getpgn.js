@@ -6,6 +6,11 @@ const pgnFuncs = {
 };
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+    if (request.action === "ping") {
+        sendResponse(true);
+        return false;
+    }
+
     if (request.action === "notFinished") {
         popuptoast("Game is not yet finished.")
         .then(sendResponse);
